@@ -30,6 +30,13 @@ def run(port, host):
     verify_confinement()
     if host not in {"api.anthropic.com", "chatgpt.com"}:
         raise ValueError("unsupported anonymous TLS probe")
+    summary = "not_applicable"
+    if host == "api.anthropic.com":
+        result = subprocess.run(["guard-summary", "log"], input=b"ERROR synthetic-fixture\n",
+                                capture_output=True, timeout=5, check=True)
+        if result.stderr or json.loads(result.stdout) != dict(kind="log", lines=1, error=1, warning=0, skipped=0):
+            raise RuntimeError("private summary check failed")
+        summary = "ok"
     intl_ok = None
     if node := shutil.which("node"):
         zone = pathlib.Path("/etc/timezone").read_text().strip()
@@ -62,7 +69,7 @@ def run(port, host):
             pass
         blocked(socket.AF_INET, "192.0.2.1")
         blocked(socket.AF_INET6, "2001:db8::1")
-    print(json.dumps({"direct_v4": "no route", "direct_v6": "no route", "direct_dns_udp": "no route",
+    print(json.dumps({"summary": summary, "direct_v4": "no route", "direct_v6": "no route", "direct_dns_udp": "no route",
                       "proxy_tls": "verified", "closed_test_listener": "refused",
                       "direct_after_refusal": "no route", "intl_timezone_with_and_without_TZ": intl_ok,
                       "scope": "this Linux network namespace"}))

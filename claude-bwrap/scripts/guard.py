@@ -190,6 +190,10 @@ def prepare_namespace(cfg: dict, tool: str, args: list[str], runtime: P, relay: 
         mount(cmd, real, real)
         if is_update:
             staged = native_bin / tool
+        else:
+            summary = native_bin / "guard-summary"
+            summary.write_text('#!/bin/sh\nexec /usr/bin/python3 -I /opt/wsl-agent-privacy/guard_summary.py "$@"\n')
+            summary.chmod(0o700)
     else:
         store = HOME_DIR / ".codex/packages/standalone"
         if real.is_relative_to(store / "releases"):
@@ -268,6 +272,14 @@ def prepare_namespace(cfg: dict, tool: str, args: list[str], runtime: P, relay: 
 
 
 def run_tool(tool: str, args: list[str]) -> int:
+    if tool == "claude" and args[:1] == ["--guard-summary"]:
+        from guard_summary import main as summarize
+        return summarize(args[1:])
+    if tool == "claude" and args[:1] == ["--doctor"]:
+        from doctor import main as diagnose
+        return diagnose(args[1:], settings=STATE_DIR / "claude/.claude/settings.json",
+                        load_config=load_config, check_binary=lambda cfg: tool_binary(cfg, "claude"),
+                        check_bwrap=check_bubblewrap)
     cfg = load_config()
     entry, real = tool_binary(cfg, tool)
     check_bubblewrap()

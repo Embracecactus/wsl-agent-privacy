@@ -61,3 +61,11 @@ claude-bwrap --version
 手动升级用 `claude-bwrap update` 或 `claude-bwrap upgrade`。受管流程核对官方签名和校验和，成功后切换厂商链接，再从同一命令检查版本。若已有其他宿主维护器接管厂商链接，升级沿用该维护器的流程。[官方签名](https://code.claude.com/docs/en/setup#binary-integrity-and-code-signing)
 
 撤销时从 shell 配置移除这个分支的 PATH 行并新开终端。在保留的同版本检出中执行 `python3 -I claude-bwrap/install.py --target claude --remove` 可移除内容匹配的 Skill。配置和私有会话目录单独保留。
+
+## 摘要和诊断范围
+
+诊断读取隔离私有 HOME 对应的 `~/.local/state/wsl-agent-privacy/claude/.claude/settings.json`。配置文件缺失、无法确认 `syncClaudeAiPlugins` 与 `syncClaudeAiSkills` 均为 `false`，或 `env` 中的已知隐私开关存在冲突时，诊断返回 1。该检查只报告用户级设置，未核对项目和组织策略。不会改写配置、登录、下载或修复 CLI。普通启动不要求先通过诊断。官方 `doctor` 子命令仍交给 Claude。
+
+本地检查核对分发配置的基础字段、可执行文件和用户设置。只有显式实测才核对生成的代理配置、监听器和出口。`--full` 在前置检查通过后追加一次隔离自检，包含隔离内的摘要命令。诊断通过返回 0，有问题返回 1，参数错误返回 2。
+
+Git 摘要从当前提交沿第一父提交回溯，重命名按删除和新增计算。日志统计匹配关键词的行数，不能据此确定构建结果。同一行可兼有警告和错误。会话摘要的 `ignored` 包含元数据和未支持的记录。超过 1 MiB 的行或格式损坏的记录计入 `skipped`，存在跳过行或整个会话无法识别时返回 1。统计量也可能暴露工作规模。若需要隐藏内容，请在原文进入对话前选用摘要。
