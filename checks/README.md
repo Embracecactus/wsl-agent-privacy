@@ -27,3 +27,7 @@ unshare --user --map-current-user --keep-caps --net -- sh -c 'ip link set lo up 
 `python3 -I make_package.py claude-native /tmp/claude-native.zip` 只打包安装器清单里的日常版文件。可在空 HOME 用 `claude-native/install.py --target claude` 安装，然后用同一份源加 `--remove` 验证撤销。[WSL 安装](../claude-native/references/setup.md) · [版本日志](../CHANGELOG.md)
 
 两份 ZIP 分别重复构建后逐字节一致，日常版含 10 个文件，隔离版含 21 个。以两种顺序从 ZIP 安装，并交换两条 PATH 的先后顺序，`claude` 与 `claude-local` 均指向原生版，`claude-bwrap` 指向隔离版。分别移除一个 Skill 后，另一份安装仍完整。
+
+## 摘要与诊断回归
+
+在分支根目录运行 `/usr/bin/python3 -IB -m unittest discover -s checks`。测试使用临时 Git 仓库、合成日志、两种会话和替代客户端。验证标准输出与错误流不回显测试标记，异常输入返回非零。线路响应由夹具模拟。原生版同时核对两个入口及自定义配置目录。

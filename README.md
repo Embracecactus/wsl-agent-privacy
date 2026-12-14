@@ -16,3 +16,19 @@
 原生进程与宿主共用网络和系统时区文件。遵守代理变量的程序会使用专用端口。需要保证 Linux 子进程直接 IP 和 DNS 都受阻时，请选隔离分支。[隔离版安装](https://github.com/Embracecactus/wsl-agent-privacy/tree/claude-bwrap)
 
 日常可用 `claude --guard-check` 显示检测结果，`claude --version` 检查官方程序。`claude-local` 是同一原生入口的别名。已有正常工作的宿主入口可以继续使用。[开发日志与历史版本](CHANGELOG.md) · [配置复验](checks/README.md)
+
+## 按需摘要与诊断
+
+在 WSL 终端运行 `claude --guard-summary` 查看用法。`claude-local` 也支持这些命令。
+
+| 目的 | 命令 |
+| --- | --- |
+| 看最近五次提交的文件数和增删行数 | `claude --guard-summary git` |
+| 统计含错误或警告关键词的行数 | `claude --guard-summary log < build.log` |
+| 按类别统计 Claude 或 Codex 会话的消息和工具调用 | `claude --guard-summary history < session.jsonl` |
+| 检查本地配置、程序和用户级隐私设置 | `claude --doctor` |
+| 额外核验专用出口，输出 JSON | `claude --doctor --live --json` |
+
+摘要只输出固定字段和统计量。日志和会话只读取指定输入。常规命令仍可输出原文，分享前请确认自己选择了合适的输出。
+
+诊断默认不联网，显式加 `--live` 或 `--full` 时才检查线路。原生版的 `--full` 与 `--live` 检查范围相同，隔离检查显示为不适用。三种诊断均可加 `--json`。普通启动行为不变。[诊断范围和返回值](claude-native/references/setup.md#摘要和诊断范围)

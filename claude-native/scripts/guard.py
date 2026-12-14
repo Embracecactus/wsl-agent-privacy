@@ -103,6 +103,14 @@ def proxy_environment(port: int) -> dict[str, str]:
 
 
 def run_native_claude(args: list[str]) -> int:
+    if args[:1] == ["--guard-summary"]:
+        from guard_summary import main as summarize
+        return summarize(args[1:])
+    if args[:1] == ["--doctor"]:
+        from doctor import main as diagnose
+        account = Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME_DIR / ".claude")
+        return diagnose(args[1:], settings=account / "settings.json",
+                        load_config=load_config, check_binary=tool_binary)
     cfg = load_config()
     real = tool_binary(cfg)
     route.check(cfg, "claude")

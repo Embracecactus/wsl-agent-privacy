@@ -25,6 +25,7 @@ TARGETS = {
 }
 DISTRIBUTED_FILES = (
     "SKILL.md", "install.py", "agents/openai.yaml",
+    "scripts/doctor.py", "scripts/guard_summary.py",
     "scripts/guard.py", "scripts/route.py", "scripts/controller.ps1",
     "references/setup.md", "references/network.md",
     "network/mihomo.example.yaml", "network/clash-verge.js",

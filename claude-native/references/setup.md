@@ -63,3 +63,11 @@ claude --version
 启动器只给本次进程树设置大小写 HTTP/HTTPS/ALL/WS 代理变量，回环放入 NO_PROXY。通过 WSLENV 将对应变量转发给新建的 Windows 子程序。已经运行的 GUI 或忽略代理的工具使用各自的网络路径。分发版沿用调用者的时区和语言。需要单次进程时区时可用 `TZ=Etc/UTC claude`，系统的 `/etc/localtime` 和 `/etc/timezone` 仍是 WSL 的文件。
 
 撤销时移除个人 shell 配置中这一条原生 PATH 并新开终端。如果要移除安装的 Skill，在同版本检出中执行 `python3 -I claude-native/install.py --target claude --remove`。旧双入口部署和另一个分支使用自己的安装路径。
+
+## 摘要和诊断范围
+
+诊断读取`~/.claude/settings.json`，设置了 `CLAUDE_CONFIG_DIR` 时读取该目录的 `settings.json`。配置文件缺失、无法确认 `syncClaudeAiPlugins` 与 `syncClaudeAiSkills` 均为 `false`，或 `env` 中的已知隐私开关存在冲突时，诊断返回 1。该检查只报告用户级设置，未核对项目和组织策略。不会改写配置、登录、下载或修复 CLI。普通启动不要求先通过诊断。官方 `doctor` 子命令仍交给 Claude。
+
+本地检查核对分发配置的基础字段、可执行文件和用户设置。只有显式实测才核对生成的代理配置、监听器和出口。原生版的 `--full` 与 `--live` 检查范围相同，隔离检查显示为不适用。诊断通过返回 0，有问题返回 1，参数错误返回 2。
+
+Git 摘要从当前提交沿第一父提交回溯，重命名按删除和新增计算。日志统计匹配关键词的行数，不能据此确定构建结果。同一行可兼有警告和错误。会话摘要的 `ignored` 包含元数据和未支持的记录。超过 1 MiB 的行或格式损坏的记录计入 `skipped`，存在跳过行或整个会话无法识别时返回 1。统计量也可能暴露工作规模。若需要隐藏内容，请在原文进入对话前选用摘要。
