@@ -117,6 +117,13 @@ def run_native_claude(args: list[str]) -> int:
     if args == ["--guard-check"]:
         print("claude: native entry fixed-node probe passed")
         return 0
+    if args not in (["update"], ["upgrade"]):
+        from network_bypass_gate import claude_hooks
+        settings = claude_hooks(cfg, HERE)
+        if settings:
+            if any(a == "--settings" or a.startswith("--settings=") for a in args):
+                raise ValueError("command_guard requires the launcher's --settings slot")
+            args = ["--settings", json.dumps(settings), *args]
     overrides = proxy_environment(cfg["ports"]["claude"])
     # WSL passes these variables to new Win32 children only when WSLENV lists them.
     forwarded = [key for key in overrides if key.isupper()]
@@ -129,7 +136,10 @@ def run_native_claude(args: list[str]) -> int:
 def main(args: list[str]) -> int:
     if not sys.flags.isolated or Path(sys.executable).resolve() != Path(PYTHON).resolve():
         raise RuntimeError("use /usr/bin/python3 -I to run the guard")
-    if args == ["init"]:
+    if args == ["last-denial"]:
+        import network_bypass_gate as gate
+        print(gate.last(gate.profile("claude")))
+    elif args == ["init"]:
         create_config()
     elif args in (["entries"], ["entries", "--claude-native"]):
         load_config()
@@ -140,7 +150,7 @@ def main(args: list[str]) -> int:
     elif args[:2] == ["native", "claude"]:
         return run_native_claude(args[2:])
     else:
-        print("Usage: guard.py init | entries | check claude | native claude [CLI_ARGS...]", file=sys.stderr)
+        print("Usage: guard.py init | entries | last-denial | check claude | native claude [CLI_ARGS...]", file=sys.stderr)
         return 2
     return 0
 

@@ -31,3 +31,7 @@ unshare --user --map-current-user --keep-caps --net -- sh -c 'ip link set lo up 
 ## 摘要与诊断回归
 
 在分支根目录运行 `/usr/bin/python3 -IB -m unittest discover -s checks`。测试使用临时 Git 仓库、合成日志、两种会话和替代客户端。验证标准输出与错误流不回显测试标记，异常输入返回非零。线路响应由夹具模拟。原生版同时核对两个入口及自定义配置目录。
+
+## 命令检查回归
+
+在分支根目录运行 `/usr/bin/python3 -IB checks/test_command_guard.py`。测试把 12 个正常样例和 34 个拒绝样例作为文本输入，并把拒绝样例分别拼接到脱敏查询前后。测试还覆盖错误输入、固定拒绝消息、记录权限、符号链接和写入失败。另核对原生启动参数、代理环境、手动更新和自定义配置目录。
