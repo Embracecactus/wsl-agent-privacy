@@ -27,7 +27,7 @@ DISTRIBUTED_FILES = (
     "SKILL.md", "install.py", "agents/openai.yaml",
     "scripts/audit.py", "scripts/chrome.ps1", "scripts/browser_controller.cjs",
     "scripts/controller.ps1", "scripts/engine.py",
-    "scripts/doctor.py", "scripts/guard_summary.py",
+    "scripts/doctor.py", "scripts/guard_summary.py", "scripts/network_bypass_gate.py",
     "scripts/guard.py", "scripts/probe.py", "scripts/proxy_relay.py", "scripts/route.py",
     "scripts/sandbox_entry.py", "scripts/usb.py",
     "references/setup.md", "references/network.md", "network/mihomo.example.yaml", "references/windows.md",

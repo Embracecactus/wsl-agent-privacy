@@ -261,7 +261,11 @@ def prepare_namespace(cfg: dict, tool: str, args: list[str], runtime: P, relay: 
         env.update(DISABLE_TELEMETRY="1", DISABLE_ERROR_REPORTING="1")
         overrides = {k: v for k, v in env.items() if "PROXY" in k.upper()
                      or k in {"TZ", "DISABLE_TELEMETRY", "DISABLE_ERROR_REPORTING"}}
-        command = [str(real), "--settings", json.dumps({"env": overrides}), *args]
+        settings = {"env": overrides}
+        if not is_update:
+            from network_bypass_gate import claude_hooks
+            settings.update(claude_hooks(cfg, INSIDE))
+        command = [str(real), "--settings", json.dumps(settings), *args]
     else:
         flags = ["--no-daemon"] if cfg.get("codex_no_daemon", True) and "--no-daemon" not in args else []
         command = [str(real), *flags, *args]
@@ -358,7 +362,10 @@ def run_tool(tool: str, args: list[str]) -> int:
 def main(args: list[str]) -> int:
     if not sys.flags.isolated or P(sys.executable).resolve() != P(PYTHON).resolve():
         raise RuntimeError("use /usr/bin/python3 -I to run the guard")
-    if args == ["init"]:
+    if args == ["last-denial"]:
+        import network_bypass_gate as gate
+        print(gate.last(STATE_DIR / "claude/.claude"))
+    elif args == ["init"]:
         create_config()
     elif args == ["entries"]:
         load_config()
@@ -370,7 +377,7 @@ def main(args: list[str]) -> int:
     elif len(args) >= 2 and args[0] == "run" and args[1] in TOOLS:
         return run_tool(args[1], args[2:])
     else:
-        print("Usage: guard.py init | entries | check TOOL | run TOOL [--self-test | CLI_ARGS...]", file=sys.stderr)
+        print("Usage: guard.py init | entries | last-denial | check TOOL | run TOOL [--self-test | CLI_ARGS...]", file=sys.stderr)
         return 2
     return 0
 
